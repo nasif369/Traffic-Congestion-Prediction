@@ -40,20 +40,20 @@ The selected sensor was chosen because it had a relatively low percentage of mis
 
 The prediction model uses these 12 features:
 
-| Feature | Meaning |
-|---|---|
-| `speed` | Current traffic speed |
-| `speed_lag_1` | Speed 5 minutes earlier |
-| `speed_lag_2` | Speed 10 minutes earlier |
-| `speed_lag_3` | Speed 15 minutes earlier |
-| `speed_lag_6` | Speed 30 minutes earlier |
-| `speed_lag_12` | Speed 60 minutes earlier |
-| `rolling_mean_3` | Mean speed over the latest 3 readings |
-| `rolling_mean_6` | Mean speed over the latest 6 readings |
+| Feature           | Meaning                                |
+| ----------------- | -------------------------------------- |
+| `speed`           | Current traffic speed                  |
+| `speed_lag_1`     | Speed 5 minutes earlier                |
+| `speed_lag_2`     | Speed 10 minutes earlier               |
+| `speed_lag_3`     | Speed 15 minutes earlier               |
+| `speed_lag_6`     | Speed 30 minutes earlier               |
+| `speed_lag_12`    | Speed 60 minutes earlier               |
+| `rolling_mean_3`  | Mean speed over the latest 3 readings  |
+| `rolling_mean_6`  | Mean speed over the latest 6 readings  |
 | `rolling_mean_12` | Mean speed over the latest 12 readings |
-| `hour` | Hour of day (0–23) |
-| `day_of_week` | Day of week (0–6) |
-| `is_weekend` | Weekend indicator (0 or 1) |
+| `hour`            | Hour of day (0–23)                     |
+| `day_of_week`     | Day of week (0–6)                      |
+| `is_weekend`      | Weekend indicator (0 or 1)             |
 
 **Prediction target:** traffic speed 15 minutes ahead (`target_15min`).
 
@@ -61,10 +61,10 @@ The prediction model uses these 12 features:
 
 The following metrics were recorded during the model evaluation:
 
-| Model | MAE (mph) | RMSE (mph) |
-|---|---:|---:|
-| Persistence baseline | 1.9165 | 3.5447 |
-| Linear Regression | **1.5880** | **2.9295** |
+| Model                    |                                 MAE (mph) |                                RMSE (mph) |
+| ------------------------ | ----------------------------------------: | ----------------------------------------: |
+| Persistence baseline     |                                    1.9165 |                                    3.5447 |
+| Linear Regression        |                                **1.5880** |                                **2.9295** |
 | Random Forest Regression | See `data/processed/model_comparison.csv` | See `data/processed/model_comparison.csv` |
 
 Linear Regression improved MAE by approximately **17.14%** compared with the persistence baseline. Confirm the final Random Forest metrics from the saved model-comparison report before publishing or presenting the results.
@@ -73,6 +73,7 @@ Linear Regression improved MAE by approximately **17.14%** compared with the per
 - **RMSE** penalizes larger prediction errors more strongly than MAE.
 
 The test set contains 6,186 samples. The split was chronological:
+
 - Training: 24,740 samples.
 - Testing: 6,186 samples.
 
