@@ -6,6 +6,26 @@ A machine-learning project that predicts traffic speed 15 minutes ahead and clas
 
 ![Traffic Congestion Prediction Dashboard](static/dashboard.png)
 
+## Model Performance
+
+The Traffic Congestion Prediction system was evaluated using four regression approaches.
+
+| Model                  |        MAE |   RMSE |
+| ---------------------- | ---------: | -----: |
+| Persistence Baseline   |     1.9165 | 3.5447 |
+| Linear Regression      |     1.5880 | 2.9295 |
+| Original Random Forest |     1.6100 | 3.0728 |
+| Tuned Random Forest    | **1.5357** | 3.0013 |
+
+### Key Findings
+
+- Tuned Random Forest achieved the lowest Mean Absolute Error (MAE) of 1.5357.
+- Linear Regression achieved the lowest Root Mean Squared Error (RMSE) of 2.9295.
+- Both approaches improved upon the persistence baseline.
+- Hyperparameter tuning improved Random Forest's MAE.
+
+The models predict traffic speed 15 minutes into the future using historical traffic measurements and engineered time-based features.
+
 ## Project objectives
 
 - Prepare historical traffic-speed data for machine learning.
