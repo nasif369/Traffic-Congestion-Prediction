@@ -2,6 +2,10 @@
 
 A machine-learning project that predicts traffic speed 15 minutes ahead and classifies the expected congestion level. The project uses historical traffic-speed data from the METR-LA dataset and provides a FastAPI backend with an interactive web dashboard.
 
+## Dashboard Preview
+
+![Traffic Congestion Prediction Dashboard](static/dashboard.webp)
+
 ## Project objectives
 
 - Prepare historical traffic-speed data for machine learning.
