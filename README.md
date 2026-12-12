@@ -4,7 +4,7 @@ A machine-learning project that predicts traffic speed 15 minutes ahead and clas
 
 ## Dashboard Preview
 
-![Traffic Congestion Prediction Dashboard](static/dashboard.webp)
+![Traffic Congestion Prediction Dashboard](static/dashboard.png)
 
 ## Project objectives
 
