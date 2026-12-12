@@ -1,0 +1,11 @@
+hour,vehicles,weather,congestion
+8,120,Sunny,Heavy
+9,150,Sunny,Heavy
+10,100,Sunny,Moderate
+11,40,Rain,Low
+12,35,Rain,Low
+13,50,Sunny,Moderate
+14,60,Sunny,Moderate
+15,80,Cloudy,Moderate
+16,110,Cloudy,Heavy
+17,160,Rain,Heavy

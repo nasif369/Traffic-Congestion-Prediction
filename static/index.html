@@ -1,0 +1,760 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Traffic Congestion Predictor</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: #101827;
+            color: #f8fafc;
+            padding: 35px 18px;
+        }
+
+        .container {
+            max-width: 950px;
+            margin: auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        header h1 {
+            font-size: 30px;
+            margin-bottom: 10px;
+        }
+
+        header p {
+            color: #aab7ca;
+            line-height: 1.6;
+        }
+
+        .panel {
+            background: #1b293b;
+            border: 1px solid #34445a;
+            border-radius: 14px;
+            padding: 25px;
+            margin-bottom: 22px;
+        }
+
+        h2 {
+            font-size: 19px;
+            margin-bottom: 20px;
+        }
+
+        .fields {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 17px;
+        }
+
+        .field label {
+            display: block;
+            color: #c5d0df;
+            font-size: 13px;
+            margin-bottom: 7px;
+        }
+
+        .field input {
+            width: 100%;
+            padding: 12px;
+            border-radius: 7px;
+            border: 1px solid #475a73;
+            background: #101827;
+            color: white;
+            font-size: 15px;
+        }
+
+        .field input:focus {
+            outline: 2px solid #38bdf8;
+            border-color: transparent;
+        }
+
+        button {
+            padding: 13px 18px;
+            border: none;
+            border-radius: 8px;
+            background: #0284c7;
+            color: white;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #0369a1;
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: wait;
+        }
+
+        .predict-button {
+            width: 100%;
+            margin-top: 22px;
+        }
+
+        .results {
+            display: none;
+        }
+
+        .result-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        .result-card {
+            background: #101827;
+            padding: 20px;
+            border-radius: 10px;
+            border: 1px solid #34445a;
+        }
+
+        .result-card p {
+            color: #aab7ca;
+            font-size: 13px;
+            margin-bottom: 12px;
+        }
+
+        .result-card h3 {
+            font-size: 25px;
+            overflow-wrap: anywhere;
+        }
+
+        .category {
+            color: #fbbf24;
+        }
+
+        .thresholds {
+            margin-top: 18px;
+            color: #aab7ca;
+            font-size: 13px;
+            line-height: 1.8;
+        }
+
+        .message {
+            display: none;
+            margin-top: 18px;
+            padding: 13px;
+            border-radius: 8px;
+            background: #7f1d1d;
+            color: #fecaca;
+            line-height: 1.5;
+        }
+
+        .chart-container {
+            margin-top: 30px;
+            background: #101827;
+            padding: 18px;
+            border-radius: 10px;
+            border: 1px solid #34445a;
+        }
+
+        .history-entry {
+            padding: 13px;
+            border-bottom: 1px solid #34445a;
+            color: #c5d0df;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .history-entry:last-child {
+            border-bottom: none;
+        }
+
+        .history-empty {
+            color: #91a1b6;
+            font-size: 14px;
+        }
+
+        .history-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .clear-button {
+            background: #475569;
+            font-size: 12px;
+            padding: 9px 12px;
+        }
+
+        .clear-button:hover {
+            background: #334155;
+        }
+
+        .note {
+            color: #91a1b6;
+            font-size: 12px;
+            text-align: center;
+            margin-top: 20px;
+            line-height: 1.6;
+        }
+
+        @media (max-width: 600px) {
+            .fields,
+            .result-grid {
+                grid-template-columns: 1fr;
+            }
+
+            header h1 {
+                font-size: 24px;
+            }
+
+            .panel {
+                padding: 18px;
+            }
+
+            .history-header {
+                align-items: flex-start;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <header>
+        <h1>Traffic Congestion Predictor</h1>
+        <p>Machine Learning Based Traffic Prediction System</p>
+        <p>Predict traffic speed and congestion 15 minutes ahead</p>
+    </header>
+
+    <!-- INPUT FORM -->
+    <section class="panel">
+
+        <h2>Enter Traffic Data</h2>
+
+        <form id="predictionForm">
+
+            <div class="fields">
+
+                <div class="field">
+                    <label for="speed">Current Speed (mph)</label>
+                    <input id="speed" type="number" step="any" value="68.5" required>
+                </div>
+
+                <div class="field">
+                    <label for="speed_lag_1">Speed 5 Minutes Ago</label>
+                    <input id="speed_lag_1" type="number" step="any" value="68.2" required>
+                </div>
+
+                <div class="field">
+                    <label for="speed_lag_2">Speed 10 Minutes Ago</label>
+                    <input id="speed_lag_2" type="number" step="any" value="68.0" required>
+                </div>
+
+                <div class="field">
+                    <label for="speed_lag_3">Speed 15 Minutes Ago</label>
+                    <input id="speed_lag_3" type="number" step="any" value="67.8" required>
+                </div>
+
+                <div class="field">
+                    <label for="speed_lag_6">Speed 30 Minutes Ago</label>
+                    <input id="speed_lag_6" type="number" step="any" value="67.5" required>
+                </div>
+
+                <div class="field">
+                    <label for="speed_lag_12">Speed 60 Minutes Ago</label>
+                    <input id="speed_lag_12" type="number" step="any" value="67.0" required>
+                </div>
+
+                <div class="field">
+                    <label for="rolling_mean_3">Rolling Mean (3 readings)</label>
+                    <input id="rolling_mean_3" type="number" step="any" value="68.1" required>
+                </div>
+
+                <div class="field">
+                    <label for="rolling_mean_6">Rolling Mean (6 readings)</label>
+                    <input id="rolling_mean_6" type="number" step="any" value="67.9" required>
+                </div>
+
+                <div class="field">
+                    <label for="rolling_mean_12">Rolling Mean (12 readings)</label>
+                    <input id="rolling_mean_12" type="number" step="any" value="67.6" required>
+                </div>
+
+                <div class="field">
+                    <label for="hour">Hour (0–23)</label>
+                    <input id="hour" type="number" min="0" max="23" step="1" value="17" required>
+                </div>
+
+                <div class="field">
+                    <label for="day_of_week">Day of Week (0–6)</label>
+                    <input id="day_of_week" type="number" min="0" max="6" step="1" value="2" required>
+                </div>
+
+                <div class="field">
+                    <label for="is_weekend">Weekend? (0 = No, 1 = Yes)</label>
+                    <input id="is_weekend" type="number" min="0" max="1" step="1" value="0" required>
+                </div>
+
+            </div>
+
+            <button id="predictButton" class="predict-button" type="submit">
+                Predict Traffic
+            </button>
+
+        </form>
+
+        <div id="errorMessage" class="message"></div>
+
+    </section>
+
+    <!-- PREDICTION RESULTS -->
+    <section id="results" class="panel results">
+
+        <h2>Prediction Results</h2>
+
+        <div class="result-grid">
+
+            <div class="result-card">
+                <p>Predicted Speed After 15 Minutes</p>
+                <h3 id="predictedSpeed">-- mph</h3>
+            </div>
+
+            <div class="result-card">
+                <p>Predicted Congestion Category</p>
+                <h3 id="congestionCategory" class="category">--</h3>
+            </div>
+
+        </div>
+
+        <div class="thresholds" id="thresholds"></div>
+
+        <!-- SPEED CHART -->
+        <div class="chart-container">
+
+            <h2>Traffic Speed Trend</h2>
+
+            <canvas id="speedChart"></canvas>
+
+        </div>
+
+    </section>
+
+    <!-- PREDICTION HISTORY -->
+    <section class="panel">
+
+        <div class="history-header">
+            <h2 style="margin-bottom: 0;">Recent Prediction History</h2>
+
+            <button id="clearHistoryButton" class="clear-button" type="button">
+                Clear History
+            </button>
+        </div>
+
+        <div id="historyList">
+            <p class="history-empty">No predictions yet.</p>
+        </div>
+
+    </section>
+
+    <p class="note">
+        Predictions are estimates based on the trained METR-LA dataset.
+        This dashboard does not receive live traffic sensor data.
+    </p>
+
+</div>
+
+<script>
+
+    // --------------------------------
+    // ELEMENTS AND FEATURE NAMES
+    // --------------------------------
+
+    const form = document.getElementById("predictionForm");
+    const button = document.getElementById("predictButton");
+    const errorMessage = document.getElementById("errorMessage");
+    const results = document.getElementById("results");
+
+    const featureNames = [
+        "speed",
+        "speed_lag_1",
+        "speed_lag_2",
+        "speed_lag_3",
+        "speed_lag_6",
+        "speed_lag_12",
+        "rolling_mean_3",
+        "rolling_mean_6",
+        "rolling_mean_12",
+        "hour",
+        "day_of_week",
+        "is_weekend"
+    ];
+
+
+    // --------------------------------
+    // LOAD SAVED PREDICTION HISTORY
+    // --------------------------------
+
+    let predictionHistory = [];
+
+    try {
+        predictionHistory = JSON.parse(
+            localStorage.getItem("trafficPredictionHistory") || "[]"
+        );
+
+        if (!Array.isArray(predictionHistory)) {
+            predictionHistory = [];
+        }
+
+    } catch (error) {
+        predictionHistory = [];
+    }
+
+
+    // --------------------------------
+    // CREATE SPEED CHART
+    // --------------------------------
+
+    const chartContext = document.getElementById("speedChart");
+
+    const speedChart = new Chart(chartContext, {
+
+        type: "line",
+
+        data: {
+            labels: [],
+
+            datasets: [{
+                label: "Predicted Speed (mph)",
+                data: [],
+                borderWidth: 3,
+                tension: 0.3,
+                fill: false
+            }]
+        },
+
+        options: {
+
+            responsive: true,
+
+            plugins: {
+                legend: {
+                    labels: {
+                        color: "#f8fafc"
+                    }
+                }
+            },
+
+            scales: {
+
+                x: {
+                    ticks: {
+                        color: "#aab7ca"
+                    }
+                },
+
+                y: {
+                    title: {
+                        display: true,
+                        text: "Speed (mph)",
+                        color: "#f8fafc"
+                    },
+
+                    ticks: {
+                        color: "#aab7ca"
+                    }
+                }
+
+            }
+
+        }
+
+    });
+
+
+    // --------------------------------
+    // UPDATE CHART AND HISTORY
+    // --------------------------------
+
+    function updateHistory() {
+
+        const recent = predictionHistory.slice(-10);
+
+        // Update chart
+        speedChart.data.labels = recent.map(item => item.time);
+
+        speedChart.data.datasets[0].data =
+            recent.map(item => item.speed);
+
+        speedChart.update();
+
+        // Update history list
+        const historyList = document.getElementById("historyList");
+
+        historyList.innerHTML = "";
+
+        if (recent.length === 0) {
+
+            historyList.innerHTML =
+                '<p class="history-empty">No predictions yet.</p>';
+
+            return;
+        }
+
+        recent.slice().reverse().forEach(item => {
+
+            const entry = document.createElement("div");
+
+            entry.className = "history-entry";
+
+            entry.textContent =
+                item.time + " | " +
+                Number(item.speed).toFixed(2) + " mph | " +
+                item.category;
+
+            historyList.appendChild(entry);
+
+        });
+
+    }
+
+
+    // --------------------------------
+    // DISPLAY PREVIOUS HISTORY
+    // --------------------------------
+
+    updateHistory();
+
+
+    // --------------------------------
+    // PREDICT TRAFFIC
+    // --------------------------------
+
+    form.addEventListener("submit", async function(event) {
+
+        event.preventDefault();
+
+        errorMessage.style.display = "none";
+        results.style.display = "none";
+
+        button.disabled = true;
+        button.textContent = "Predicting...";
+
+        try {
+
+            // Collect all 12 input features
+            const inputData = {};
+
+            for (const name of featureNames) {
+
+                const value = document.getElementById(name).value;
+
+                if (value.trim() === "") {
+                    throw new Error("Please fill in every field.");
+                }
+
+                const numberValue = Number(value);
+
+                if (!Number.isFinite(numberValue)) {
+                    throw new Error("Please enter valid numeric values.");
+                }
+
+                inputData[name] = numberValue;
+
+            }
+
+
+            // Validate time-related features
+            if (
+                inputData.hour < 0 ||
+                inputData.hour > 23 ||
+                !Number.isInteger(inputData.hour)
+            ) {
+                throw new Error("Hour must be an integer between 0 and 23.");
+            }
+
+            if (
+                inputData.day_of_week < 0 ||
+                inputData.day_of_week > 6 ||
+                !Number.isInteger(inputData.day_of_week)
+            ) {
+                throw new Error("Day of week must be between 0 and 6.");
+            }
+
+            if (
+                ![0, 1].includes(inputData.is_weekend) ||
+                !Number.isInteger(inputData.is_weekend)
+            ) {
+                throw new Error("Weekend must be either 0 or 1.");
+            }
+
+
+            // Call both FastAPI endpoints
+            const [speedResponse, categoryResponse] = await Promise.all([
+
+                fetch("/predict", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify(inputData)
+                }),
+
+                fetch("/classify", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify(inputData)
+                })
+
+            ]);
+
+
+            // Check API responses
+            if (!speedResponse.ok || !categoryResponse.ok) {
+
+                throw new Error(
+                    "API error. Check that FastAPI and both endpoints are running."
+                );
+
+            }
+
+
+            const speedData = await speedResponse.json();
+
+            const categoryData = await categoryResponse.json();
+
+            const predictedSpeed =
+                Number(speedData.predicted_speed_mph);
+
+            if (!Number.isFinite(predictedSpeed)) {
+                throw new Error("The API returned an invalid speed prediction.");
+            }
+
+
+            // Display predicted speed
+            document.getElementById("predictedSpeed").textContent =
+                predictedSpeed.toFixed(2) + " mph";
+
+
+            // Display congestion category
+            document.getElementById("congestionCategory").textContent =
+                categoryData.congestion_category;
+
+
+            // Display classification thresholds
+            const limits = categoryData.classification_thresholds_mph;
+
+            document.getElementById("thresholds").innerHTML = "";
+
+            const thresholdLines = [
+                "Classification thresholds (mph):",
+                "High congestion: ≤ " + limits.high_congestion_max,
+                "Moderate congestion: above " +
+                    limits.high_congestion_max + " and ≤ " +
+                    limits.moderate_congestion_max,
+                "Low congestion: above " + limits.moderate_congestion_max
+            ];
+
+            const thresholdBox = document.getElementById("thresholds");
+
+            thresholdLines.forEach(line => {
+
+                const paragraph = document.createElement("p");
+
+                paragraph.textContent = line;
+
+                thresholdBox.appendChild(paragraph);
+
+            });
+
+
+            // --------------------------------
+            // SAVE PREDICTION TO HISTORY
+            // --------------------------------
+
+            const newPrediction = {
+
+                time: new Date().toLocaleTimeString(),
+
+                speed: predictedSpeed,
+
+                category: categoryData.congestion_category
+
+            };
+
+            predictionHistory.push(newPrediction);
+
+            // Keep only the latest 10 predictions
+            predictionHistory = predictionHistory.slice(-10);
+
+            // Save in browser storage
+            localStorage.setItem(
+                "trafficPredictionHistory",
+                JSON.stringify(predictionHistory)
+            );
+
+
+            // Update chart and history
+            updateHistory();
+
+
+            // Show results
+            results.style.display = "block";
+
+            results.scrollIntoView({
+                behavior: "smooth",
+                block: "start"
+            });
+
+
+        } catch (error) {
+
+            errorMessage.textContent = error.message;
+
+            errorMessage.style.display = "block";
+
+        } finally {
+
+            button.disabled = false;
+
+            button.textContent = "Predict Traffic";
+
+        }
+
+    });
+
+
+    // --------------------------------
+    // CLEAR PREDICTION HISTORY
+    // --------------------------------
+
+    document.getElementById("clearHistoryButton")
+        .addEventListener("click", function() {
+
+            predictionHistory = [];
+
+            localStorage.removeItem("trafficPredictionHistory");
+
+            updateHistory();
+
+        });
+
+</script>
+
+</body>
+</html>
