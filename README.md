@@ -17,6 +17,45 @@ The Traffic Congestion Prediction system was evaluated using four regression app
 | Original Random Forest |     1.6100 | 3.0728 |
 | Tuned Random Forest    | **1.5357** | 3.0013 |
 
+## Congestion Classification Performance
+
+The classification model predicts three traffic congestion categories:
+
+- High Congestion
+- Moderate Congestion
+- Low Congestion
+
+### Classification Metrics
+
+| Metric            |  Score |
+| ----------------- | -----: |
+| Accuracy          | 63.34% |
+| Balanced Accuracy | 61.47% |
+| Macro F1-score    |  61.8% |
+
+### Class-wise Performance
+
+| Category            | Precision | Recall | F1-score |
+| ------------------- | --------: | -----: | -------: |
+| High Congestion     |     65.4% |  59.1% |    62.1% |
+| Moderate Congestion |     51.2% |  50.1% |    50.6% |
+| Low Congestion      |     70.3% |  75.2% |    72.7% |
+
+### Confusion Matrix
+
+| Actual / Predicted | High | Moderate |  Low |
+| ------------------ | ---: | -------: | ---: |
+| High               |  903 |      399 |  225 |
+| Moderate           |  333 |      974 |  637 |
+| Low                |  144 |      530 | 2041 |
+
+### Observations
+
+- Low congestion has the strongest classification performance.
+- Moderate congestion is the most challenging category to predict.
+- The model sometimes confuses moderate congestion with low congestion.
+- Further improvements could include feature engineering, class balancing and hyperparameter tuning.
+
 ### Key Findings
 
 - Tuned Random Forest achieved the lowest Mean Absolute Error (MAE) of 1.5357.
