@@ -1,0 +1,11 @@
+
+.venv/
+__pycache__/
+.ipynb_checkpoints/
+*.ipynb
+.git/
+data/raw/
+data/processed/METR-LA-cleaned.csv
+data/processed/target_sensor_767523.csv
+data/processed/traffic_features.csv
+data/processed/missing_data_report.csv
